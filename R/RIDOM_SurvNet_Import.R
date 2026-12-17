@@ -5,9 +5,9 @@
 #' LUA Probennummern (3263-) and SurvNet IDs (Aktenzeichen with licence plate
 #' prefix), defaults to a path on our System on which automated LIMS exports are
 #' stored
-#' 
-#' @param file_PnNK The "Proben nach Nummernkreis file-path containing the 
-#' information on  "Source Subtype" and "Source Type" 
+#'
+#' @param file_PnNK The "Proben nach Nummernkreis file-path containing the
+#' information on  "Source Subtype" and "Source Type"
 #'
 #' @param out The output file in xlsx format, defaults to NULL, meaning no
 #' output is written, but the object can be written to a file by the user
@@ -77,6 +77,8 @@ create_Epidata <- function(
   "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/LIMS_Export_auto/LIMS_Export.csv",
   file_PnNK =
   "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/06_WGS/Proben_nach_Nummernkreis.xlsx",
+  file_LIMS_Sal =
+    "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/06_WGS/Proben_nach_Nummernkreis.xlsx",
   out = NULL,
   SurvNet = import_SurvNet(build_query(Thema = "IMS"), ...),
   problems = NULL,
@@ -90,7 +92,7 @@ create_Epidata <- function(
   .cleanup_RIDOM()
   IDs <- read.delim(LIMS_link_file, sep = ";")
   Out_EpiDaten <- .merge_lims_survnet(lims = IDs, survnet = SN) |>
-    .add_PnNK(file_PnNK = file_PnNK)
+    .add_PnNK(.read_PnNK(file_PnNK = file_PnNK))
   ## write output if out is given
   if(!is.null(out)){
     write_xlsx(x = Out_EpiDaten, path = out)
@@ -104,8 +106,8 @@ create_Epidata <- function(
     }
     return(Out_EpiDaten)
   }
-  
-  
+
+
   #' geo2ridom
   #'
   #' @param x a POINT geometry list from sf
@@ -117,7 +119,7 @@ create_Epidata <- function(
     sprintf(paste(fmt, fmt, sep = ", "),
     coords[, 2], coords[, 1])
   }
-  
+
   #' write_problem_report
   #'
   #' @param problems Ein Pfad zu einer (csv)-Datei in der problematische "Aktenzeichen" gegeben werden
@@ -133,7 +135,7 @@ create_Epidata <- function(
       stop("Choose a type of problem to report when requesting problems output")
     }
   }
-  
+
   .merge_lims_survnet <- function(lims, survnet){
     inner_join(lims, survnet,
       by = c("Survnet" = "Aktenzeichen")) |>
@@ -142,7 +144,7 @@ create_Epidata <- function(
       `Alias ID (s)` = Survnet,
       `Zip of Isolation` = Postleitzahl)
     }
-    
+
     #' .cleanup_RIDOM
     #'
     #' Internal function (not exported), which cleans and prepares SurvNet data
@@ -186,7 +188,7 @@ create_Epidata <- function(
           `Eigentuemer_ID`, `Datensatzkategorie`, `Erreger`
         )
       }
-      
+
       #' .add_Sero
       #'
       #' Füge Serovar für Salmonellen einer SurvNet-Abfrage hinzu
@@ -202,7 +204,7 @@ create_Epidata <- function(
         rename(Pathogen_ID_SAL = Pathogen_ID)
         left_join(SN, SAL)
       }
-      
+
       #' .add_Erreger
       #'
       #' @param SN die ursprünliche SurvNet Abfrage (Rohform, ohne add_values)
@@ -218,7 +220,7 @@ create_Epidata <- function(
         rename(Pathogen_ID_EBC = Pathogen_ID)
         left_join(SN, EBC)
       }
-      
+
       #' .add_Sero_Erreger
       #'
       #' Füge Serovar (für Salmonellen) und Erreger-Art (für Enterobacterales) einer
@@ -239,34 +241,38 @@ create_Epidata <- function(
         ) |>
         select(-Pathogen_ID_SAL, -Pathogen_ID_EBC)
       }
-      
-      
-      
-      .add_PnNK <- function(SN, file_PnNK=file_PnNK)
+
+
+      .read_PnNK <- function(file_PnNK){
+      PnNK_wanted <- c("Seq-Nr", "Interne-Probennr.", "Source-Subtype", "Source-Type")
+
+      # Read column names only
+      col_names <- names(readxl::read_xlsx(
+        file_PnNK,
+        sheet = "Autom.",
+        n_max = 0
+      ))
+
+      if (!all(PnNK_wanted %in% col_names)) {
+        stop("Required columns missing in PnNK Excel file: ",
+             paste(setdiff(PnNK_wanted, col_names), collapse = ", "))
+      }
+
+      # Skip all columns not required
+      col_types <- ifelse(col_names %in% PnNK_wanted, "guess", "skip")
+
+      PnNK <- readxl::read_xlsx(
+
+                file_PnNK,
+        sheet = "Autom.",
+        col_types = col_types
+      )
+      PnNK
+      }
+
+
+      .add_PnNK <- function(SN, PnNK)
       {
-        PnNK_wanted <- c("Seq-Nr", "Source-Subtype", "Source-Type")
-        
-        # Read column names only
-        col_names <- names(readxl::read_xlsx(
-          file_PnNK,
-          sheet = "Autom.",
-          n_max = 0
-        ))
-        
-        if (!all(PnNK_wanted %in% col_names)) {
-          stop("Required columns missing in PnNK Excel file: ",
-          paste(setdiff(PnNK_wanted, col_names), collapse = ", "))
-        }
-        
-        # Skip all columns not required
-        col_types <- ifelse(col_names %in% PnNK_wanted, "guess", "skip")
-        
-        PnNK <- readxl::read_xlsx(
-          file_PnNK,
-          sheet = "Autom.",
-          col_types = col_types
-        )
-        
         left_join(
           SN,
           PnNK,

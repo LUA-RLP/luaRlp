@@ -1,45 +1,47 @@
 ## input
-file_PnNK <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/06_WGS/Proben_nach_Nummernkreis.xlsx"
-## file_LIMS <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/09_Kryokonservierung/Seq_Legio_ERMITTLUNG.xlsx"
+file_LIMS_Sal <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/09_Kryokonservierung/Seq_Legio_LIMS.xlsx"
 
-## file_out <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/Legio_text.xlsx"
-
-PnNK <- readxl::read_xlsx(file_PnNK)
-
-colnames(PnNK)
-
-## LIMS_3222 <- read_xlsx(file_LIMS, sheet = "LIMS_Export_3222")
-
-## library(excel.link)
-
-# Read the password-protected sheet directly
-# PnNK <- xl.read.file(
-#   filename = file_PnNK,
-#   password = "IMS",
-#   xl.sheet = "Autom."
-# )
+Sal <- readxl::read_xlsx(file_LIMS_Sal)
 
 
-## table(PnNK$`Interne-Probennr.`%in%LIMS_3222$Labornummer)
-
-# wanted.cols <- c("Seq-Nr", "Interne-Probennr.", "Survnet-Aktenzeichen",
-#                  "Art der Einsendung",
-#                  "Name-\n(Art/Spezies)", "Top-Species-Match",
-#                  "Source-Subtype", "Source-Type"
-# )
+CoTb <- readxl::read_xlsx("O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/Produktiv_Legionella_pneumophila.xlsx")
 
 
-# foo <- merge(PnNK[, wanted.cols], LIMS_3222,
-#              by.x = "Interne-Probennr.",
-#              by.y = "Labornummer",
-#              all.x =TRUE)
+PN <- .read_PnNK(file_PnNK = "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/06_WGS/Proben_nach_Nummernkreis.xlsx")
 
-# colnames(foo) <- make.names(colnames(foo))
+head(PN)
 
-# table()
+## "Sample ID" = "Labornummer"
+## "InterneRef" = "Labornummer"
+## "Epi Info"
+## "Source Subtype",
+## "Source Type"
 
-# foo <- subset(foo, foo$Name...Art.Spezies.%in%"Legionella"&
-#                 grepl("\\d{4}-\\d{4}-.*", foo$Seq.Nr))
+Sal2 <- Sal |>
+rename(
+    "Einsender" = "Einsender",
+    "Einsender_Ort" = "Ort",
+    "Einsender_PLZ" = "PLZ",
+    "Einsender_Str" = "Straße...13",
+    "Entnahmestelle" = "Entnahmestelle",
+    "Probenahme_Zeit" = "Probenahme  (Zeit)",
+    "Probenahme_Datum" = "Probenahme  (Datum)",
+    "Entnahmetemperatur" = "Entnahmetemperatur",
+    "Konstante_Temperatur" = "Konstante Temperatur",
+    "Gemeinde_Ent" = "Gemeinde",
+    "Straße_Ent" = "Straße...9",
+    "Name_Bad" = "Name des Bades",
+    "Einrichtung" = "Einrichtung") |>
+  mutate(
+    Probenahme_Datum = as.Date(Probenahme_Datum),
+    Probenahme_Zeit = hms::as_hms(Probenahme_Zeit)
+    )
 
+end <- left_join(Sal2, PN, by =c("Labornummer" = "Interne-Probennr."))
+
+
+end <- end %>%
+  relocate(`Sample ID` = `Seq-Nr`, .before = 1) |>
+  drop_na(`Sample ID`)
 
 # write_xlsx(foo, file_out)
