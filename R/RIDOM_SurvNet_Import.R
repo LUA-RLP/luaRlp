@@ -266,17 +266,40 @@ create_Epidata <- function(
         }
         
         
-        .add_PnNK <- function(SN, file_PnNK=file_PnNK)
-        {
-          PnNK <- .read_PnNK(file_PnNK)
-          
-          left_join(
-            SN,
-            PnNK,
-            by = c("Sample ID" = "Seq-Nr"),
-            relationship = "many-to-one"
-          )
-        }
+      .add_PnNK <- function(SN, file_PnNK = file_PnNK)
+{
+  PnNK <- .read_PnNK(file_PnNK)
+
+  left_join(
+    SN,
+    PnNK,
+    by = c("Sample ID" = "Seq-Nr"),
+    relationship = "many-to-one"
+  ) |>
+    mutate(
+      across(
+        c(
+          ##`Collection Date`,
+          `Host Age (years)`,
+          `Host Sex`,
+          HospStatus,
+          VerstorbenStatus,
+          Expositionsort,
+          Outbreak,
+          ##Project,
+          ##Eigentuemer_ID,
+          ##Datensatzkategorie,
+          ##Erreger
+        ),
+        ~ if_else(
+          `Source-Type` != "clinical/host-associated" &
+            Datensatzkategorie == "Legionellose",
+          "TW",
+          as.character(.x)
+        )
+      )
+    )
+}
         
         
         #' create_Legio_TW
