@@ -1,5 +1,5 @@
 ## input
-file_LIMS_Sal <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/09_Kryokonservierung/Seq_Legio_LIMS.xlsx"
+file_LIMS_Sal <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/LegioWasserLIMS/Seq_Legio_LIMS_ab2026.xlsx"
 
 Sal <- readxl::read_xlsx(file_LIMS_Sal)
 
@@ -23,6 +23,29 @@ outfile = paste0(
   
   
   
-  create_Legio_TW(out = outfile)
+##  create_Legio_TW(out = outfile)
+create_Legio_TW()
+
+
+library(readxl)
+
+# files <- sapply(c(
+#   "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/Legionella Project/LIMS_2_RIDOM/Referat_31/",
+#   "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/Legionella Project/LIMS_2_RIDOM/Referat_32/",
+#   "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/Legionella Project/LIMS_2_RIDOM/Referat_33/"
+# ), list.files, pattern = "*.xls", full.names = TRUE) |>
+#   unlist(use.names = FALSE)
+
+# xl_list <- lapply(files, read_excel)
+# common_colnames <- Reduce(intersect, lapply(xl_list, colnames))
+# LIMS <- do.call(rbind, lapply(xl_list, function (x) x[, common_colnames]))
+
+## water_out <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/LegioWasserLIMS/Seq_Legio_LIMS_ARCHIV_bis2026_pre.xlsx"
+
+# writexl::write_xlsx(LIMS, )
+
+RIDOM_ready_out <- "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/LegioWasserPnNK/Seq_Legio_LIMS_ARCHIV_bis2026_PnNK.xlsx"
+
+create_Legio_TW(file_LIMS_Sal = water_out, out = RIDOM_ready_out)
 
 

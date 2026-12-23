@@ -322,7 +322,7 @@ create_Epidata <- function(
         
         create_Legio_TW <- function(
           file_LIMS_Sal =
-          "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/09_Kryokonservierung/Seq_Legio_LIMS.xlsx",
+          "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/14_EpiDaten/LegioWasserLIMS/Seq_Legio_LIMS_ab2026.xlsx",
           file_PnNK =
           "O:/Abteilung Humanmedizin (AHM)/Referat 32/32_6/06_WGS/Proben_nach_Nummernkreis.xlsx",
           out = NULL
